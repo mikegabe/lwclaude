@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Learning Assistant</title>
+<meta name="description" content="A planning form for Quebec teachers to record non-identifying information about a student who needs modified or adapted math work: grade and QEP cycle, CASP program, identified needs with Centre of Excellence supports, and an early-math screener that suggests a working level.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Design plan: navy-to-teal hero, light page, white cards, blue accent pills (from the supplied colour scheme).
+   Layout: two columns, inputs left, reserved output space right; stacks under 960px. */
+:root{
+  --ink:#121d39; --muted:#52607a; --page:#f3f6fb; --card:#ffffff; --line:#cbd5e1; --line-soft:#e2e8f0;
+  --accent:#1d4ed8; --accent-soft:#dbeafe; --teal:#177370; --warn-bg:#fff7e0; --warn-ink:#7a5200; --warn-line:#f1d38a;
+  --hero:linear-gradient(115deg,#111a38 0%,#1d3578 52%,#177370 100%);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance;margin:0}
+a{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:24px 20px 26px}
+.hero-in{max-width:1280px;margin:0 auto}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:999px;padding:5px 12px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.hero h1{font-size:28px;font-weight:800;letter-spacing:-.01em}
+.hero p{margin:6px 0 16px;color:#dbe6ff;max-width:62ch}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn-ghost{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:9px 16px;cursor:pointer;transition:background .15s}
+.btn-ghost:hover{background:rgba(255,255,255,.24)}
+.notice{max-width:1280px;margin:16px auto 0;padding:0 16px}
+.notice-in{background:#eaf1ff;border:1px solid #bcd0fb;color:#1c2f66;border-radius:12px;padding:10px 14px;font-size:13.5px}
+</style>
+<header class="hero">
+  <div class="hero-in">
+    <div class="pills"><span class="pill">LBPSB Alignment</span><span class="pill">QEP Grades K–11</span><span class="pill">IEP &amp; Differentiation</span></div>
+    <h1>Smart Learning Assistant — K–11</h1>
+    <p>Kindergarten, Elementary Cycles 1–3 (Grades 1–6) &amp; Secondary Cycles 1–2 (Secondary I–V / Grades 7–11)</p>
+    <div class="hero-actions"><button type="button" class="btn-ghost" id="resetAll">Reset All</button></div>
+  </div>
+</header>
+<div class="notice"><div class="notice-in"><strong>For teacher use only.</strong> Do not enter student names or any identifying details. Nothing is saved or sent anywhere; everything stays in this browser tab and clears when you close or reset it.</div></div>
+
+<style>
+.layout{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,44,.04),0 8px 24px rgba(16,24,44,.06);padding:20px}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card h2{font-size:18px;font-weight:800}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.tag.amber{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}
+.sub{margin:4px 0 0;color:var(--muted);font-size:14px}
+hr.rule{border:0;border-top:1px solid var(--line-soft);margin:14px 0 16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:620px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+label.lbl,.lbl{font-weight:700;font-size:14px}
+.hint{font-size:12.5px;color:var(--muted)}
+select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+select{appearance:auto}
+select:disabled{background:#f1f5f9;color:#94a3b8}
+textarea{resize:vertical;min-height:84px}
+.note{border-radius:10px;padding:9px 12px;font-size:13px}
+.note.warn{background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-ink)}
+.note.info{background:#eef4ff;border:1px solid #c7d8fb;color:#1c2f66}
+.sw-row{display:flex;align-items:center;gap:12px}
+.switch{position:relative;width:56px;height:30px;border-radius:999px;border:1px solid var(--line);background:#e2e8f0;cursor:pointer;padding:0;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.switch[aria-checked="true"]::after{transform:translateX(26px)}
+.sw-text{font-weight:700;min-width:30px}
+.radios{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.radio{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;background:#fff;flex:1 1 220px}
+.radio input{margin-top:3px;accent-color:var(--accent)}
+.radio strong{display:block;font-size:14px}
+.radio span{font-size:12.5px;color:var(--muted)}
+.radio:has(input:checked){border-color:var(--accent);background:#eef4ff}
+details{border:1px solid var(--line-soft);border-radius:10px;background:#f8fafc}
+details>summary{cursor:pointer;padding:9px 12px;font-weight:600;font-size:13.5px}
+details .dbody{padding:2px 14px 12px}
+details ol,details ul{margin:6px 0 0;padding-left:20px}
+details li{margin:3px 0;font-size:13.5px}
+</style>
+<main class="layout">
+  <div class="col" id="leftCol">
+
+    <section class="card" aria-labelledby="h-profile">
+      <div class="card-head"><h2 id="h-profile">1. Learner Profile &amp; QEP Context</h2><span class="tag">Grades K–11</span></div>
+      <p class="sub">Select the grade or cycle, subject area and a subject-linked target topic.</p>
+      <hr class="rule">
+      <div class="grid2">
+        <div class="field full">
+          <label class="lbl" for="grade">K–11 Grade / QEP Cycle</label>
+          <select id="grade"></select>
+        </div>
+        <div class="field full">
+          <span class="lbl" id="caspLabel">Following CASP Program?</span>
+          <div class="sw-row">
+            <button type="button" class="switch" id="caspSwitch" role="switch" aria-checked="false" aria-labelledby="caspLabel"></button>
+            <span class="sw-text" id="caspText" aria-live="polite">No</span>
+          </div>
+        </div>
+        <div class="field full" id="caspChoices" hidden>
+          <div class="radios" role="radiogroup" aria-label="CASP program">
+            <label class="radio"><input type="radio" name="casp" value="CASP 1"><div><strong>CASP 1</strong><span>Ages 6 to 15, moderate to severe intellectual disabilities</span></div></label>
+            <label class="radio"><input type="radio" name="casp" value="CASP 2"><div><strong>CASP 2</strong><span>Ages 16 to 21, continuation of CASP 1</span></div></label>
+          </div>
+          <div class="note info" style="margin-top:10px">CASP is built on social-participation competencies rather than subject-by-subject learning. The Ministry programs:
+            <a href="https://www.quebec.ca/en/education/preschool-elementary-and-secondary-schools/resources-tools-school-network/students-handicaps-disabilities-social-maladjustments-learning-difficulties/programs-students-moderate-severe-deficiency" target="_blank" rel="noopener">CASP-I</a> ·
+            <a href="https://cdn-contenu.quebec.ca/cdn-contenu/education/soutien-eleves/Programme-CAPS-II-VA.pdf" target="_blank" rel="noopener">CASP-II (PDF)</a>.
+            The right column will integrate the selected CASP program in a later build.</div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="subject">QEP Subject Area</label>
+          <select id="subject"></select>
+        </div>
+        <div class="field" id="optionField" hidden>
+          <label class="lbl" for="mathOption">Mathematics option</label>
+          <select id="mathOption"></select>
+          <span class="hint">Options begin in Secondary IV.</span>
+        </div>
+        <div class="field full">
+          <label class="lbl" for="topic">Target Topic (Linked to Subject &amp; Grade)</label>
+          <select id="topic" disabled></select>
+          <div class="note warn" id="topicStatus" hidden></div>
+        </div>
+        <div class="field full" id="itemsWrap" hidden></div>
+        <div class="field full">
+          <label class="lbl" for="notes">Classroom / IEP Context Notes</label>
+          <textarea id="notes" placeholder="Optional accommodations, sensory cues, language supports or group notes…"></textarea>
+          <span class="hint">Do not include names or identifying details.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-needs">
+      <div class="card-head"><h2 id="h-needs">2. Identified Needs</h2><span class="tag">Select all that apply</span></div>
+      <p class="sub">Each selection brings up supports from the matching Centre of Excellence in the Inclusive Education Services network.</p>
+      <hr class="rule">
+      <fieldset style="border:0;padding:0;margin:0"><legend class="sr" style="position:absolute;left:-9999px">Identified needs</legend>
+        <div class="needs" id="needsGrid"></div>
+      </fieldset>
+      <div id="supports" style="margin-top:16px"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-screen">
+      <div class="card-head"><h2 id="h-screen">3. Screener Results &amp; Working Levels</h2><span class="tag amber">Placeholder rules</span></div>
+      <p class="sub">Screener selections link automatically to a working level. A manual override is kept when the screener selections change.</p>
+      <hr class="rule">
+      <div class="box">
+        <h3>Box 1: EMA &amp; Mathematics Working Level</h3>
+        <div class="field" style="margin-top:10px">
+          <label class="lbl" for="emaGrade">What is the most recent grade-level EMA Screener you administered?</label>
+          <select id="emaGrade"></select>
+          <span class="hint">A secondary student may have completed only a primary-level screener; choose whichever grade was administered.</span>
+        </div>
+        <div class="field" id="emaTasksWrap" style="margin-top:14px" hidden>
+          <span class="lbl" id="emaTasksLbl">Subtests where the student showed difficulty</span>
+          <span class="hint">Select every subtest scored below the expected range.</span>
+          <div class="chips" id="emaTasks" role="group" aria-labelledby="emaTasksLbl"></div>
+          <div class="note warn" id="emaStatus" hidden></div>
+        </div>
+        <div id="emaResult" style="margin-top:16px"></div>
+      </div>
+      <div class="box dashed" style="margin-top:14px">Additional screener boxes (for other subjects) will appear here.</div>
+    </section>
+  </div>
+
+  <aside class="col" id="rightCol" aria-label="Planned outputs">
+    <section class="card ph" aria-labelledby="h-prog">
+      <div class="card-head"><h2 id="h-prog">Modified Program Outline &amp; LBPSB IEP Objectives</h2><span class="tag amber">Coming later</span></div>
+      <div class="ph-body"><p>This space is reserved for the modified program outline and IEP objectives built from the inputs on the left.</p></div>
+    </section>
+    <section class="card ph" aria-labelledby="h-sheet">
+      <div class="card-head"><h2 id="h-sheet">Differentiated Practice Sheet Generator</h2><span class="tag amber">Coming later</span></div>
+      <div class="ph-body"><p>This space is reserved for the practice sheet generator.</p></div>
+    </section>
+  </aside>
+</main>
+
+<style>
+.needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:620px){.needs{grid-template-columns:minmax(0,1fr)}}
+.need,.chip{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;cursor:pointer;font-size:14px;line-height:1.35}
+.need input,.chip input{margin-top:2px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.need:has(input:checked),.chip:has(input:checked){border-color:var(--accent);background:#eef4ff}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+@media (max-width:620px){.chips{grid-template-columns:minmax(0,1fr)}}
+.chip small{display:block;color:var(--muted);font-size:12px}
+.box{border:1px solid var(--line-soft);border-radius:14px;padding:16px;background:#fbfcfe}
+.box h3{font-size:15.5px;font-weight:800}
+.box.dashed{border-style:dashed;color:var(--muted);text-align:center;background:transparent;font-size:13.5px}
+.centre{border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;background:#fff;margin-top:10px;border-left:5px solid var(--teal)}
+.centre h4{margin:0;font-size:14.5px;font-weight:800}
+.centre .host{font-size:12.5px;color:var(--muted)}
+.centre p{margin:6px 0;font-size:13.5px}
+.why{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.why span{background:var(--accent-soft);color:#1e40af;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13.5px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:14px;color:var(--muted);font-size:13.5px;text-align:center}
+.result{border:1px solid #bcd0fb;background:#f3f7ff;border-radius:14px;padding:14px 16px}
+.result .big{font-size:20px;font-weight:800;margin:2px 0 4px}
+.result .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.badge{border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.badge.ovr{background:#fde68a;color:#78350f}
+.badge.auto{background:#d1fae5;color:#065f46}
+.skills{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.skills li{border:1px solid var(--line-soft);background:#fff;border-radius:10px;padding:9px 12px;font-size:13.5px}
+.skills b{font-weight:700}
+.skills .pol{color:var(--teal);font-weight:600;font-size:12.5px}
+.link-btn{font:inherit;background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
+.ph{border-style:dashed;border-color:#b7c3d8;background:#fafcff;box-shadow:none}
+.ph-body{min-height:220px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:18px 8px}
+.ph-body p{max-width:42ch;margin:0}
+@media (max-width:960px){.ph-body{min-height:120px}}
+</style>
+
+<script>
+"use strict";
+/* ---------- Levels ---------- */
+var ROMAN=['','I','II','III','IV','V'];
+function levelLabel(i){
+  if(i===0) return 'Kindergarten (Preschool)';
+  if(i<=6) return 'Grade '+i+' (Elementary Cycle '+Math.ceil(i/2)+', Year '+(i%2===1?1:2)+')';
+  var s=i-6; var cyc=s<=2?1:2; var yr=s<=2?s:s-2;
+  return 'Secondary '+ROMAN[s]+' / Grade '+i+' (Cycle '+cyc+', Year '+yr+')';
+}
+function shortLevel(i){
+  if(i===0) return 'Kindergarten';
+  if(i<=6) return 'Grade '+i+' (Elementary Cycle '+Math.ceil(i/2)+')';
+  var s=i-6; return 'Secondary '+ROMAN[s]+' / Grade '+i+' (Cycle '+(s<=2?1:2)+')';
+}
+
+/* ---------- Mathematics topics ----------
+   grades:null means the Ministry grade/option mapping is not yet verified, so the topic shows for every grade of its level. */
+var KINDER=[
+ {f:'Early numeracy (EMA-aligned)',t:'Counting and quantity (dot counting, verbal counting)'},
+ {f:'Early numeracy (EMA-aligned)',t:'Number symbols (naming numerals)'},
+ {f:'Early numeracy (EMA-aligned)',t:'Number size and comparison (number line 0–10, comparing numbers)'}
+];
+var ELEM=[
+ {f:'Arithmetic',t:'Understanding and writing numbers'},
+ {f:'Arithmetic',t:'Understanding operations involving numbers'},
+ {f:'Arithmetic',t:'Operations involving numbers'},
+ {f:'Geometry',t:'Geometry'},
+ {f:'Measurement',t:'Measurement'},
+ {f:'Statistics',t:'Statistics'},
+ {f:'Probability',t:'Probability'}
+];
+var SEC=[
+ {f:'Arithmetic',t:'Understanding real numbers',i:[
+  'Natural numbers under 1,000,000: read, write, represent, compose and decompose, approximate, compare and order, classify',
+  'Fractions: represent, meanings, equivalence, compare to 0, ½ and 1, order',
+  'Decimals to thousandths: represent, read and write, approximate, compose and decompose, compare and order',
+  'Integers: represent, read and write, compare and order',
+  'Express numbers as fractions, decimals and percentages',
+  'Represent, read and write fractional or decimal notation',
+  'Approximate numbers in context',
+  'Distinguish rational from irrational numbers',
+  'Represent subsets of the reals (interval, roster, number line)',
+  'Absolute value in context',
+  'Represent and write powers, roots, exponents (integral and fractional), scientific notation, radicals, logarithmic notation',
+  'Estimate the value of exponential expressions',
+  'Estimate order of magnitude',
+  'Compare and arrange numbers in different notations']},
+ {f:'Arithmetic',t:'Understanding operations involving real numbers',i:[
+  'Natural numbers: choose the operation, model situations, equality relations, numerical equivalences, sequence of operations',
+  'Fractions: model situations with operations',
+  'Decimals: model situations, numerical equivalences, sequences of operations',
+  'Choose an appropriate notation for a context',
+  'Find equivalent expressions (decomposing, simplifying, factoring)',
+  'Translate situations into operations (up to two levels of parentheses)',
+  'Anticipate the results of operations',
+  'Interpret results in context']},
+ {f:'Arithmetic',t:'Operations involving real numbers',i:[
+  'Approximate results',
+  'Mental computation (natural numbers, decimals, multiplying by 10, 100, 1000)',
+  'Written computation: four operations, divisibility, sequences of operations',
+  'Properties of divisibility (2 to 10)',
+  'Fractions: equivalent fractions, reduce, add, subtract, multiply',
+  'Decimals: addition, subtraction, multiplication, division',
+  'Operations with rules of signs, fractional notation',
+  'Sequences of operations (decimal notation, order of operations)',
+  'Calculator use for operations and sequences',
+  'Switch between fractional, decimal and percentage notations',
+  'Switch between other notations (exponential, scientific)',
+  'Powers of natural numbers',
+  'Prime factorization',
+  'Manipulate numerical expressions: exponents, power and radical properties, logarithms, absolute values']},
+ {f:'Arithmetic',t:'Understanding and analyzing proportional situations',i:[
+  'Percentages: a percentage of a number; value of 100%',
+  'Recognize ratios and rates','Interpret ratios and rates','Effect of changing a term in a ratio or rate',
+  'Compare ratios and rates (qualitatively and quantitatively)','Translate situations using ratios and rates',
+  'Recognize proportional situations (context, table, graph)','Represent proportional situations (graph, table, proportion)',
+  'Solve direct and inverse variation using various strategies','Relate first-degree and rational functions to proportional situations']},
+ {f:'Algebra',t:'Algebraic expressions',i:[
+  'Describe numerical patterns and series','Describe families of operations','Extend a series from its first terms',
+  'Roles of components: unknown, variable, constant, parameter, coefficient, degree, term, like terms',
+  'Construct expressions in a register of representation','Interpret expressions in context',
+  'Recognize and construct equivalent expressions','Recognize and construct equalities, equations, inequalities']},
+ {f:'Algebra',t:'Manipulating algebraic expressions',i:[
+  'Numeric value of an expression','Add, subtract, multiply and divide by constants; multiply monomials','Factor out common factors',
+  'Multiply expressions (degree less than 3; second-degree identities)','Divide algebraic expressions (by a monomial, binomial, polynomial)',
+  'Factor polynomials (common factor, grouping, completing the square, quadratic formula, difference of squares, trinomials)','Manipulate rational expressions']},
+ {f:'Algebra',t:'Analyzing situations using equations or inequalities',i:[
+  'Recognize situations that can be translated into equations or inequalities','Recognize and construct relations or formulas','Manipulate relations or formulas',
+  'Represent situations using equations or inequalities','Represent equations or inequalities in other registers','Find missing terms in operation relations',
+  'Transform equations and inequalities while keeping equivalence','Solve first-degree equations (various methods)','Solve first-degree inequalities in one variable',
+  'Solve second-degree equations and inequalities','Solve exponential, logarithmic, square root, rational, absolute value and trigonometric equations',
+  'Solve second-degree equations in two variables','Validate solutions by substitution','Solve first- and second-degree inequalities in two variables graphically','Interpret solutions in context']},
+ {f:'Algebra',t:'Analyzing situations using systems of equations or inequalities',i:[
+  'Determine whether a situation fits a system','Translate situations into systems (algebraically or graphically)',
+  'Solve systems: first-degree in two variables, mixed first/second-degree, conics, functional models','Solve systems of inequalities','Validate solutions','Interpret solutions in context']},
+ {f:'Algebra',t:'Linear programming',i:[
+  'Analyze and mathematize situations (constraints, polygon, vertices, objective function)','Optimize, validate, justify and adjust conditions']},
+ {f:'Algebra',t:'Dependency relationships: relations, functions and inverses',i:[
+  'Identify patterns in various forms','Analyze situations with multiple representations','Represent situations with graphs','Choose dependent and independent variables',
+  'Recognize relations, functions and inverses','Role of multiplicative and additive parameters','Operations on functions (including composition)']},
+ {f:'Algebra',t:'Dependency relationships: analyzing situations using real functions',i:[
+  'Model situations (verbal, algebraic, graphical, table, scatter plot)','Find the rule of a function or its inverse','Represent and interpret inverses','Interpret parameters and their effects',
+  'Describe properties (domain, range, monotony, sign, extrema, intercepts)','Determine values by solving equations or inequalities','Interpolate and extrapolate','Compare situations or graphs','Make decisions in context',
+  'Function types: polynomial degree 0 or 1; second-degree polynomial; square root; rational; exponential; logarithmic; piecewise; absolute value; step; greatest integer; periodic (sinusoidal, tangent)']},
+ {f:'Probability',t:'Processing data from random experiments',i:[
+  'Simulate random experiments','Experiment with chance-based objects','Recognize variability, equiprobability and independence of events','Use tables and diagrams to collect outcomes',
+  'Compare outcomes with theoretical probabilities','Distinguish prediction from outcome','Conduct one- or multi-step experiments (with or without replacement or order)','Identify discrete or continuous random variables',
+  'Enumerate outcomes (tables, tree diagrams, Venn diagrams, geometric figures)','Define the sample space','Recognize event types (certain, probable, impossible, simple, complementary, compatible, incompatible, dependent, independent)',
+  'Distinguish mutually exclusive and dependent events','Quantify probability (fractions, decimals, percentages)','Recognize probability ranges (0 to 1)','Predict qualitatively using a probability line','Use factorial notation',
+  'Recognize experimental, theoretical and subjective probability','Define odds for and against','Define mathematical expectation']},
+ {f:'Probability',t:'Analyzing probability situations',i:[
+  'Represent events in different registers','Compare theoretical or experimental probabilities qualitatively','Distinguish theoretical and experimental probability','Calculate event probabilities',
+  'Calculate probabilities with arrangements, permutations, combinations','Associate probability type with situation','Calculate geometric probabilities in measurement contexts','Calculate conditional probabilities',
+  'Interpret probabilities and make decisions','Choose odds or probability as appropriate','Determine odds for and against','Interpret and decide using odds','Calculate mathematical expectation','Adjust situations for fairness or optimization','Interpret expectation and decide']},
+ {f:'Statistics',t:'One-variable distributions',i:[
+  'Conduct surveys or censuses: formulate questions, choose a sampling method (simple random, systematic, stratified, cluster), collect and organize data','Recognize sources of bias',
+  'Interpret tables, bar graphs, pictographs, broken-line and circle graphs','Distinguish qualitative, discrete and continuous variables','Choose representations',
+  'Organize and present data (tables, bar and broken-line graphs, histograms, box-and-whisker plots, stem-and-leaf diagrams)','Compare one-variable distributions','Understand and calculate the arithmetic mean','Describe the mean concept','Calculate and interpret the mean',
+  'Determine and interpret central tendency (mode, median, weighted mean), dispersion (range, interquartile range, mean deviation, standard deviation) and position (minimum, maximum, percentiles)','Choose appropriate measures']},
+ {f:'Statistics',t:'Two-variable distributions',i:[
+  'Compare experimental and theoretical data','Represent data with scatter plots or two-variable tables','Match scatter plots to functional models','Describe relationships between variables','Qualitatively assess linear correlation',
+  'Approximate and interpret the correlation coefficient','Draw the curve for the chosen model','Represent regression lines (freehand, median-median, Mayer)','Interpolate and extrapolate values','Compare two-variable distributions']},
+ {f:'Geometry',t:'Plane figures',i:[
+  'Describe convex and nonconvex polygons','Describe and classify quadrilaterals','Describe and classify triangles','Describe circles (radius, diameter, circumference, central angle)','Recognize and name regular convex polygons',
+  'Decompose plane figures','Describe circles and sectors','Recognize main segments and lines','Identify properties using transformations and constructions','Justify statements with definitions or properties']},
+ {f:'Geometry',t:'Solids',i:[
+  'Match nets to convex polyhedrons','Determine possible nets','Name solids from nets','Describe vertices, edges, bases, faces, altitudes, apothems, lateral faces','Test Euler\'s relation',
+  'Recognize solids splittable into right prisms, cylinders, pyramids, cones, spheres','Represent 3D figures (nets, projections, perspectives)']},
+ {f:'Geometry',t:'Geometric constructions and transformations in the Euclidean plane',i:[
+  'Produce frieze patterns and tessellations','Identify properties and invariants from transformations','Identify congruence through transformations','Construct images under translation, rotation, reflection','Recognize dilatation (positive scale factor)','Construct dilatation images']},
+ {f:'Geometry',t:'Congruent, similar or equivalent figures',i:[
+  'Identify congruent figures in patterns','Recognize congruent or similar figures','Identify transformations linking a figure and its image','Determine properties and invariants','Determine minimum conditions for triangle congruence and similarity',
+  'Demonstrate congruence or similarity and find unknowns','Recognize equivalent figures','Justify statements about congruent, similar or equivalent figures']},
+ {f:'Measurement',t:'Mass',i:['Choose units','Estimate and measure mass','Establish unit relationships']},
+ {f:'Measurement',t:'Time',i:['Choose units','Estimate and measure time','Establish unit relationships','Distinguish duration from position in time']},
+ {f:'Measurement',t:'Angles',i:[
+  'Compare angles','Estimate and determine degree measures','Describe angle types (complementary, supplementary, adjacent, vertically opposite, alternate interior and exterior, corresponding)','Determine angle measures from angle properties',
+  'Find unknown measures (triangle angles, central angles, arcs)','Define radians','Convert degrees and radians','Justify angle statements']},
+ {f:'Measurement',t:'Length',i:[
+  'Choose units','Estimate and measure length (mm to km)','Establish unit and SI relationships','Construct perimeter and circumference relations','Find perimeters, segments, arcs, and results from isometry or similarity, equivalent figures','Justify length statements']},
+ {f:'Measurement',t:'Area',i:[
+  'Choose units','Estimate and measure surface area','Establish SI area relationships','Construct area relations (plane figures, cones, spheres)',
+  'Find areas (circles, sectors, composite figures, prisms, cylinders, pyramids, cones, spheres, results from isometry or similarity, equivalent figures)','Justify area statements']},
+ {f:'Measurement',t:'Volume',i:[
+  'Choose units','Estimate and measure volume and capacity','Establish SI volume relationships','Establish capacity relationships','Construct volume relations (cylinders, pyramids, cones, spheres)',
+  'Find volumes (solids, composite solids, results from similarity, equivalent solids)','Justify volume statements']},
+ {f:'Measurement',t:'Metric and trigonometric relations',i:[
+  'Determine metric relations for plane figures','Find unknowns in right triangles (Pythagorean relation, metric relations, sine, cosine, tangent)','Find unknowns in any triangle (sine law, cosine law, Hero\'s formula)',
+  'Circle relations (arcs, chords, inscribed, interior and exterior angles)','Area of triangles using angles and sides','Prove trigonometric identities','Justify metric and trigonometric statements']},
+ {f:'Measurement',t:'Vectors in the plane',i:[
+  'Define vectors (magnitude, direction, sense)','Represent vectors','Identify vector properties','Perform operations (resultant, addition, subtraction, scalar multiplication, scalar product, linear combinations, Chasles relation)',
+  'Justify statements with vector properties','Model situations with vectors']},
+ {f:'Analytic Geometry',t:'Locating',i:['Locate numbers on an axis','Locate points in a Cartesian plane']},
+ {f:'Analytic Geometry',t:'Straight lines and half-planes',i:[
+  'Calculate distances, coordinates of division points (including midpoints) and slopes','Determine the relative position of lines (intersecting, perpendicular, parallel, coincident)','Model lines and half-planes (graphically and algebraically)',
+  'Determine line equations (slope and point, or two points)','Determine parallel or perpendicular line equations']},
+ {f:'Analytic Geometry',t:'Geometric transformations',i:[
+  'Identify characteristics of transformations in the Cartesian plane','Define transformation rules algebraically','Construct images using rules','Anticipate transformation effects']},
+ {f:'Analytic Geometry',t:'Geometric loci',i:[
+  'Describe, represent and construct loci','Analyze and model situations with loci','Analyze and model situations with conics (describe elements, graph, construct rules, find standard forms, validate solutions)','Determine intersections (line and conic; two conics)']},
+ {f:'Analytic Geometry',t:'Standard unit circle',i:[
+  'Relate trigonometric ratios to the unit circle','Find coordinates for significant angles','Use periodicity and symmetry','Prove Pythagorean identities']},
+ {f:'Discrete Mathematics',t:'Graph theory: concepts',i:[
+  'Basic elements (degree, distance, path, circuit)','Euler and Hamiltonian paths and circuits','Construct graphs (directed, weighted, colored, trees)','Identify graph properties']},
+ {f:'Discrete Mathematics',t:'Graph theory: situation analysis, optimization and decision making',i:[
+  'Identify vertices and edges in situations','Represent situations using graphs','Compare graphs','Find Euler and Hamiltonian paths, critical path, shortest path, minimum and maximum spanning tree, chromatic number']},
+ {f:'Discrete Mathematics',t:'Social choice theory',i:[
+  'Count and enumerate possibilities','Compare and interpret voting procedures (majority rule, plurality, Borda count, Condorcet, elimination or runoff, approval voting)']},
+ {f:'Discrete Mathematics',t:'Matrices',i:[
+  'Understand tables of numbers (rows, columns)','Represent and interpret data with matrices','Operations: addition, subtraction, scalar and matrix multiplication','Geometric transformations using matrices','Solve systems with augmented matrices']},
+ {f:'Financial Mathematics',t:'Financial mathematics (introductory)',only:{grade:11,option:'CST'},i:[
+  'Describe concepts: simple and compound interest, interest period, discounting (present value), compounding (future value)','Model financial situations','Calculate compounding','Calculate discounting','Determine values by solving equations','Compare financial situations','Make decisions in context']}
+];
+var OPTIONS=[['CST','Cultural, Social and Technical (CST)'],['TS','Technical and Scientific (TS)'],['S','Science (S)']];
+
+/* ---------- Identified needs and Centres of Excellence ---------- */
+var NEEDS=[
+ ['mathAcad','Academic - Mathematics','inclusion'],['frAcad','Academic - French','inclusion'],['read','Academic - Reading','inclusion'],['write','Academic - Writing','inclusion'],
+ ['asd','Autism Spectrum Disorder','asd'],['beh','Behaviour/Emotional Regulation','behaviour'],['ef','Executive Functioning','inclusion'],
+ ['lexp','Language: Expressive Communication','speech'],['lrec','Language: Receptive Communication','speech'],['med','Medical or Organic Disorder','pimc'],
+ ['mild','Mild intellectual impairment','pimc'],['mod','Moderate to severe intellectual impairment','pimc'],['l2','Second Language Learner (French and/or English)','inclusion'],
+ ['motor','Severe Motor Impairment','pimc'],['hear','Hearing Impairment','pimc'],['vis','Visual Impairment','pimc']
+];
+var ASD_PDF='https://coeasd.lbpsb.qc.ca/wp-content/uploads/sites/35/2025/03/';
+var CENTRES={
+ asd:{name:'Centre of Excellence for Autism Spectrum Disorder',host:'Lester B. Pearson School Board',
+  blurb:'A provincial team that helps schools put best practices for including students with autism into action, through coaching, professional development and shared materials. It does not provide crisis intervention.',
+  links:[['Centre website','https://coeasd.lbpsb.qc.ca/'],['Visual schedules','https://coeasd.lbpsb.qc.ca/visual-schedules/'],['Structured Teaching (PDF)',ASD_PDF+'Structured-Teaching.pdf'],['Communication (PDF)',ASD_PDF+'Communication.pdf'],['Sensory Needs (PDF)',ASD_PDF+'Sensory-Needs.pdf'],['Social Skills (PDF)',ASD_PDF+'Social-Skills.pdf'],['IEPs and Inclusion (PDF)',ASD_PDF+'IEPsInclusion.pdf']]},
+ behaviour:{name:'Centre of Excellence for Behaviour Management (CEBM)',host:'Riverside School Board',
+  blurb:'Helps school boards and staff find interventions that are developmentally friendly and trauma informed for students facing behavioural challenges.',
+  links:[['CEBM website','https://www.cebm.ca/'],['Centre profile on LEARN','https://dca.learnquebec.ca/resources/centre-of-excellence-for-behaviour-management-cebm/']]},
+ speech:{name:'Centre of Excellence for Speech and Language Development',host:'English Montreal School Board',
+  blurb:'A provincial service offering evidence-based support in communication, speech, language, literacy and social communication to school teams.',
+  links:[['Centre profile on LEARN','https://dca.learnquebec.ca/resources/centre-of-excellence-for-speech-language-development/']]},
+ pimc:{name:'Centre of Excellence for the Physically, Intellectually and Multi-Challenged (PIMC)',host:'Eastern Townships School Board',
+  blurb:'Supports school staff in organizing programs and adapting teaching for students who are physically, intellectually or multi-challenged, in inclusive settings.',
+  links:[['Centre website','http://centreofexcellence.etsb.qc.ca/']]},
+ inclusion:{name:'Inclusion: ALDI (Advancing Learning in Differentiation and Inclusion)',host:'LEARN and the English school boards',
+  blurb:'A provincial project supporting resource teachers. Its library covers differentiation and Universal Design for Learning, literacy, numeracy, response to intervention, bilingualism and multilingualism, assistive technology and specific learning needs.',
+  links:[['ALDI home','https://hosted.learnquebec.ca/aldi/'],['Differentiation, UDL and Inclusion','https://hosted.learnquebec.ca/aldi/resource-library/differentiation-and-universal-design/'],['Literacy','https://hosted.learnquebec.ca/aldi/category/literacy/']]}
+};
+var IES={name:'Inclusive Education Services (IES)',blurb:'The network of centres of excellence serving Quebec\'s English school boards. Use it for any need not covered above.',url:'https://iesquebec.ca/'};
+
+/* ---------- EMA@School subtests (placeholder structure; see status notes) ---------- */
+var FAMILIES=[
+ {id:'count',rank:1,name:'Counting and number sequence',pol:'Arithmetic › Understanding and writing numbers'},
+ {id:'symbols',rank:2,name:'Number symbols',pol:'Arithmetic › Understanding and writing numbers'},
+ {id:'magnitude',rank:3,name:'Number size, comparison and order',pol:'Arithmetic › Understanding and writing numbers'},
+ {id:'facts',rank:4,name:'Single-digit operations and equations',pol:'Arithmetic › Understanding operations / Operations involving numbers'},
+ {id:'calc',rank:5,name:'Multi-digit calculation',pol:'Arithmetic › Operations involving numbers'},
+ {id:'rational',rank:6,name:'Fractions and decimals',pol:'Arithmetic › Understanding and writing numbers (fractions, decimals)'}
+];
+var TIPS={
+ count:'Point-and-count practice, counting songs, finger patterns.',
+ symbols:'Digit-matching and number-matching games; place-value charts.',
+ magnitude:'Linear path games and card, board or dice games that link digits to quantities; before/after sequence games.',
+ facts:'Card and board games, short timed retrieval practice; vary equation formats and reinforce the equal sign as "the same as".',
+ calc:'Decompose numbers using place value.',
+ rational:'Compare on number lines to counter whole-number bias; check for swapped numerator and denominator and for decimal place value.'
+};
+var ST={
+ dot:['Dot Counting (one-on-one)','count'],verbal:['Verbal Counting (one-on-one)','count'],next:['Next Numbers (one-on-one)','count'],
+ naming:['Number Naming (one-on-one)','symbols'],writing:['Number Writing','symbols'],symbols:['Symbol Knowledge','symbols'],
+ lines:['Number Lines','magnitude'],compare:['Number Comparison (timed)','magnitude'],order:['Number Order (timed)','magnitude'],
+ add:['Addition Fluency (timed, single-digit)','facts'],sub:['Subtraction Fluency (timed, single-digit)','facts'],addsub:['Addition/Subtraction Fluency (timed)','facts'],
+ mult:['Multiplication Fluency (timed)','facts'],multdiv:['Multiplication/Division Fluency (timed)','facts'],equations:['Equations','facts'],
+ rational:['Rational Numbers','rational'],calc:['Calculation (multi-digit addition)','calc']
+};
+var G4SET=[['writing',''],['symbols','beyond numbers: fractions, decimals, pre-algebra'],['lines','whole numbers and fractions'],['rational',''],['addsub',''],['equations',''],['multdiv',''],['calc','']];
+var EMA_BY_GRADE={
+ 0:{list:[['dot',''],['verbal',''],['naming',''],['lines','0–10'],['compare','']]},
+ 1:{list:[['verbal','not confirmed for Grade 1'],['naming',''],['next',''],['writing','to 100'],['lines','0–100'],['compare',''],['add',''],['sub','']],
+    status:'One Grade 1 subtest (Verbal Counting) is not confirmed against the guide. Check the list against your EMA materials.'},
+ 2:{list:[['writing',''],['lines','0–100 and 0–1000'],['compare',''],['order',''],['add',''],['sub','']]},
+ 3:{list:[['writing',''],['lines','0–1000'],['compare',''],['order',''],['addsub',''],['equations',''],['mult','']]},
+ 4:{list:G4SET},
+ 5:{list:G4SET,status:'Grades 5 and 6 are listed with the Grade 4 set. The guide gives 7 subtests for these grades and one of the 8 shown may not apply. Verify against your EMA materials.'},
+ 6:{list:G4SET,status:'Grades 5 and 6 are listed with the Grade 4 set. The guide gives 7 subtests for these grades and one of the 8 shown may not apply. Verify against your EMA materials.'}
+};
+
+/* ---------- State ---------- */
+var S={grade:'',casp:false,caspLevel:'',subject:'math',option:'',topic:'',needs:{},emaGrade:'',flagged:{},override:''};
+var $=function(id){return document.getElementById(id)};
+function el(tag,attrs,html){var e=document.createElement(tag);if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e}
+
+/* ---------- Section 1 ---------- */
+function buildGrade(){
+  var sel=$('grade'); sel.innerHTML='<option value="">Select a grade or cycle</option>';
+  var groups=[['Preschool',[0]],['Elementary',[1,2,3,4,5,6]],['Secondary',[7,8,9,10,11]]];
+  groups.forEach(function(g){var og=el('optgroup',{label:g[0]});g[1].forEach(function(i){og.appendChild(el('option',{value:String(i)},levelLabel(i)))});sel.appendChild(og)});
+  sel.value=S.grade;
+}
+function buildSubject(){
+  var sel=$('subject');
+  sel.innerHTML='<option value="math">Mathematics</option>'+
+   ['English Language Arts','French','Science and Technology','Geography / History'].map(function(n){return '<option disabled>'+n+' (coming soon)</option>'}).join('');
+  sel.value='math';
+}
+function buildOption(){
+  var sel=$('mathOption'); sel.innerHTML='<option value="">Select an option</option>'+OPTIONS.map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join('');
+  sel.value=S.option;
+}
+function currentTopics(){
+  if(S.grade==='') return {list:[],level:null};
+  var g=+S.grade;
+  if(g===0) return {list:KINDER,level:'k'};
+  if(g<=6) return {list:ELEM,level:'e'};
+  var list=SEC.filter(function(t){return !t.only || (t.only.grade===g && t.only.option===S.option)});
+  return {list:list,level:'s'};
+}
+function renderTopic(){
+  var sel=$('topic'), data=currentTopics(), st=$('topicStatus');
+  $('optionField').hidden = !(S.grade!=='' && +S.grade>=10);
+  if(S.grade===''||+S.grade<10){S.option='';$('mathOption').value=''}
+  if(!data.level){
+    sel.innerHTML='<option value="">Select a grade first</option>';sel.disabled=true;st.hidden=true;S.topic='';renderItems();return;
+  }
+  var list=data.list, fields=[], byField={};
+  list.forEach(function(t,i){if(!byField[t.f]){byField[t.f]=[];fields.push(t.f)} byField[t.f].push([i,t.t])});
+  sel.innerHTML='<option value="">Select a target topic</option>';
+  fields.forEach(function(f){
+    var og=el('optgroup',{label:f});
+    byField[f].forEach(function(p){og.appendChild(el('option',{value:String(p[0])},p[1]))});
+    sel.appendChild(og);
+  });
+  if(S.topic!==''&&+S.topic>=list.length) S.topic='';
+  sel.value=S.topic; sel.disabled=false;
+  var msg='';
+  if(data.level==='k') msg='Kindergarten has no Progression of Learning in mathematics. These topics follow the EMA kindergarten tasks and are provisional.';
+  else if(data.level==='e') msg='Grade-by-grade filtering is pending. Until the Ministry tables are verified, this list shows every elementary mathematics topic for all grades 1 to 6. Item lists are not loaded yet.';
+  else msg='Grade and option filtering is pending. Until the Ministry tables are verified, this list shows every secondary mathematics topic for all grades'+(+S.grade>=10&&!S.option?'. Choose a mathematics option above; Financial Mathematics appears only for Secondary V, CST.':(+S.grade===11&&S.option==='CST'?', including Financial Mathematics (Secondary V, CST only).':'.'));
+  st.textContent=msg; st.hidden=false;
+  renderItems();
+}
+function renderItems(){
+  var wrap=$('itemsWrap'), data=currentTopics();
+  if(S.topic===''||!data.level){wrap.hidden=true;wrap.innerHTML='';return}
+  var t=data.list[+S.topic]; wrap.hidden=false;
+  if(t.i){
+    wrap.innerHTML='<details><summary>Progression of Learning items for this topic ('+t.i.length+')</summary><div class="dbody"><ol>'+t.i.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol></div></details>';
+  } else {
+    wrap.innerHTML='<div class="note info">Item-level list for this topic is not loaded yet. It will be added once the elementary Progression of Learning is verified.</div>';
+  }
+}
+function setCasp(on){
+  S.casp=on; var b=$('caspSwitch'); b.setAttribute('aria-checked',on?'true':'false'); $('caspText').textContent=on?'Yes':'No';
+  $('caspChoices').hidden=!on;
+  if(!on){S.caspLevel='';document.querySelectorAll('input[name=casp]').forEach(function(r){r.checked=false})}
+}
+
+/* ---------- Section 2 ---------- */
+function buildNeeds(){
+  var g=$('needsGrid'); g.innerHTML='';
+  NEEDS.forEach(function(n){
+    var l=el('label',{'class':'need'}); var c=el('input',{type:'checkbox',value:n[0]}); c.checked=!!S.needs[n[0]];
+    c.addEventListener('change',function(){S.needs[n[0]]=c.checked;renderSupports()});
+    l.appendChild(c); l.appendChild(el('span',null,n[1])); g.appendChild(l);
+  });
+}
+function renderSupports(){
+  var box=$('supports'), byCentre={}, order=[];
+  NEEDS.forEach(function(n){ if(S.needs[n[0]]){ if(!byCentre[n[2]]){byCentre[n[2]]=[];order.push(n[2])} byCentre[n[2]].push(n[1]) } });
+  if(!order.length){box.innerHTML='<div class="empty">Select an identified need to see supports from the matching Centre of Excellence.</div>';return}
+  var html='<div class="lbl" style="margin-bottom:2px">Supports from the Centres of Excellence</div>';
+  order.forEach(function(k){
+    var c=CENTRES[k];
+    html+='<div class="centre"><h4>'+c.name+'</h4><div class="host">'+c.host+'</div><div class="why">'+byCentre[k].map(function(x){return '<span>'+x+'</span>'}).join('')+'</div><p>'+c.blurb+'</p><div class="links">'+
+      c.links.map(function(l){return '<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>'}).join('')+'</div></div>';
+  });
+  html+='<div class="centre" style="border-left-color:#94a3b8"><h4>'+IES.name+'</h4><p>'+IES.blurb+'</p><div class="links"><a href="'+IES.url+'" target="_blank" rel="noopener">IES website</a></div></div>';
+  box.innerHTML=html;
+}
+
+/* ---------- Section 3 ---------- */
+function buildEmaGrade(){
+  var sel=$('emaGrade'); sel.innerHTML='<option value="">Select the screener grade</option>';
+  for(var i=0;i<=6;i++) sel.appendChild(el('option',{value:String(i)},i===0?'Kindergarten EMA':'Grade '+i+' EMA'));
+  sel.value=S.emaGrade;
+}
+function renderEmaTasks(){
+  var wrap=$('emaTasksWrap'), box=$('emaTasks'), st=$('emaStatus');
+  if(S.emaGrade===''){wrap.hidden=true;box.innerHTML='';renderResult();return}
+  var data=EMA_BY_GRADE[+S.emaGrade]; wrap.hidden=false; box.innerHTML='';
+  data.list.forEach(function(p){
+    var key=S.emaGrade+':'+p[0]; var lab=el('label',{'class':'chip'}); var c=el('input',{type:'checkbox'}); c.checked=!!S.flagged[key];
+    c.addEventListener('change',function(){S.flagged[key]=c.checked;renderResult()});
+    lab.appendChild(c); var txt=el('span',null,ST[p[0]][0]+(p[1]?'<small>'+p[1]+'</small>':'')); lab.appendChild(txt); box.appendChild(lab);
+  });
+  if(data.status){st.textContent=data.status;st.hidden=false}else st.hidden=true;
+  renderResult();
+}
+function computeLevel(){
+  if(S.emaGrade==='') return null;
+  var g=+S.emaGrade, list=EMA_BY_GRADE[g].list, flagged=list.filter(function(p){return S.flagged[S.emaGrade+':'+p[0]]});
+  var share=flagged.length/list.length, off=0;
+  if(flagged.length>0){off=share<=0.25?1:share<=0.5?2:share<=0.75?3:4}
+  var level=Math.max(0,g-off);
+  var fam={}; flagged.forEach(function(p){fam[ST[p[0]][1]]=(fam[ST[p[0]][1]]||[]).concat(ST[p[0]][0])});
+  var famList=FAMILIES.filter(function(f){return fam[f.id]}).map(function(f){return {f:f,tests:fam[f.id]}});
+  return {g:g,n:flagged.length,total:list.length,share:share,off:off,level:level,fams:famList};
+}
+function renderResult(){
+  var out=$('emaResult'), r=computeLevel();
+  if(!r){out.innerHTML='<div class="empty">Choose the screener grade to see the suggested math working level.</div>';return}
+  var final=S.override!==''?+S.override:r.level, ovr=S.override!=='';
+  var html='<div class="result" aria-live="polite"><div class="row" style="margin:0"><span class="badge '+(ovr?'ovr':'auto')+'">'+(ovr?'Manual override':'Suggested')+'</span><span class="badge ovr" style="background:#fde68a">Placeholder rules</span></div>';
+  html+='<div class="big">Math working level: '+shortLevel(final)+'</div>';
+  if(ovr) html+='<div class="hint">Computed from the screener: '+shortLevel(r.level)+'.</div>';
+  else if(r.n===0) html+='<div class="hint">No difficulties selected, so the working level matches the screener grade.</div>';
+  else html+='<div class="hint">'+r.n+' of '+r.total+' subtests flagged.</div>';
+  if(S.grade!==''&&+S.grade>final) html+='<div class="hint">About '+(+S.grade-final)+' year'+((+S.grade-final)===1?'':'s')+' below the assigned grade ('+shortLevel(+S.grade)+').</div>';
+  html+='<div class="row"><label class="lbl" for="override" style="font-size:13px">Manual override</label><select id="override" style="max-width:340px"><option value="">Use the suggested level</option>';
+  for(var i=0;i<=11;i++) html+='<option value="'+i+'"'+(S.override===String(i)?' selected':'')+'>'+levelLabel(i)+'</option>';
+  html+='</select>'+(ovr?'<button type="button" class="link-btn" id="clearOv">Clear override</button>':'')+'</div>';
+  if(r.fams.length){
+    html+='<div class="lbl" style="margin-top:14px">Skills to work on, most foundational first</div><ul class="skills">';
+    r.fams.forEach(function(x){
+      html+='<li><b>'+x.f.name+'</b> <span class="hint">('+x.tests.join('; ')+')</span><br><span class="pol">PoL area: '+x.f.pol+'</span><br><span>'+TIPS[x.f.id]+'</span></li>';
+    });
+    html+='</ul>';
+  }
+  html+='<details style="margin-top:12px"><summary>How this was worked out</summary><div class="dbody"><ul>'+
+   '<li>Placeholder rules, to be replaced with approved logic.</li>'+
+   '<li>The working level steps down from the screener grade by the share of subtests flagged: none, same grade; up to a quarter, 1 grade; up to half, 2; up to three quarters, 3; more, 4. It never goes below Kindergarten.</li>'+
+   '<li>Skills are listed from the most foundational area (counting) to the least (fractions and decimals). Start with the first one listed.</li>'+
+   '<li>Teaching tips paraphrase the Carleton EMA@School Interpretation Guide. PoL areas use the elementary Arithmetic headings and are provisional.</li></ul></div></details></div>';
+  out.innerHTML=html;
+  $('override').addEventListener('change',function(e){S.override=e.target.value;renderResult()});
+  var c=$('clearOv'); if(c) c.addEventListener('click',function(){S.override='';renderResult()});
+}
+
+/* ---------- Wiring ---------- */
+function resetAll(){
+  S={grade:'',casp:false,caspLevel:'',subject:'math',option:'',topic:'',needs:{},emaGrade:'',flagged:{},override:''};
+  $('notes').value=''; buildGrade(); buildSubject(); buildOption(); setCasp(false); buildNeeds(); buildEmaGrade(); renderTopic(); renderSupports(); renderEmaTasks();
+}
+$('grade').addEventListener('change',function(e){S.grade=e.target.value;S.topic='';renderTopic()});
+$('mathOption').addEventListener('change',function(e){S.option=e.target.value;S.topic='';renderTopic()});
+$('topic').addEventListener('change',function(e){S.topic=e.target.value;renderItems()});
+$('caspSwitch').addEventListener('click',function(){setCasp(!S.casp)});
+document.querySelectorAll('input[name=casp]').forEach(function(r){r.addEventListener('change',function(){S.caspLevel=r.value})});
+$('emaGrade').addEventListener('change',function(e){S.emaGrade=e.target.value;renderEmaTasks()});
+$('resetAll').addEventListener('click',resetAll);
+resetAll();
+</script>
+</body>
+</html>
