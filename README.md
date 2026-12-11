@@ -1,15 +1,27 @@
-# Smart Learning Assistant — K–11 (version 1, first rework)
+# Smart Learning Assistant — K–11 (version 1.2)
 
-A single-page planning tool for Quebec teachers. A teacher records **non-identifying** information about a student who needs modified or adapted math work, and the tool shows the matching supports and suggests a math working level.
+A single-page planning tool for Quebec teachers. A teacher records **non-identifying** information about a student who needs modified or adapted work in mathematics, English or French. The tool shows Ministry Progression of Learning topics by grade, the matching supports, and suggests working levels from screener results.
 
 **Teacher use only. No student names or identifying details are collected, and nothing is saved or sent anywhere.** Everything runs in the browser tab and clears when the page is closed or reset.
 
-## What is in this version
+Version 1.0 is tagged `v1.0` in this repository's history. Versions 1.1 and 1.2 are working versions and have not been frozen.
 
-1. **Learner Profile and QEP Context:** grade or cycle (Kindergarten to Secondary V), CASP program toggle (CASP 1 / CASP 2), subject area (Mathematics only for now), mathematics option for Secondary IV and V (CST, TS, Science), target topic, and a free-text notes box.
-2. **Identified Needs:** 16 checkboxes. Each selection shows the matching Centre of Excellence (autism, behaviour, speech and language, physically/intellectually/multi-challenged, inclusion through ALDI) with links, plus the Inclusive Education Services site as the general fallback.
-3. **Screener Results and Working Levels (Box 1, EMA):** pick the screener grade (K to 6, usable for any student), tick the subtests where the student showed difficulty, and get a suggested working level with a manual override.
-4. **Right column:** placeholders for the Modified Program Outline and LBPSB IEP Objectives, and the Differentiated Practice Sheet Generator.
+## What changed in 1.2
+
+- **Section 1 (Learner Profile & QEP Context)** now holds only the K–11 grade / QEP cycle, the CASP toggle (and CASP choice) and the context notes.
+- **New Section 4, Subject Area** (after the Working Levels Summary): QEP subject area (or CASP domain), "Show content for", the Mathematics option, Target Topic and the Progression of Learning items with Taught / Reinvest tags.
+- **Tick boxes on every Progression of Learning item.** Ticked items stay selected when you change topic, level or subject, and appear in a "Selected items" list (grouped by subject, level and topic) that can be unticked item by item or cleared. This list is what the output on the right will use.
+- **Secondary mathematics is now the English edition**, with the CST / TS / S option rows separated. In Secondary IV and V the "Mathematics option" filters the topics and items; with no option chosen, all options are shown.
+- **Box 2:** the dropdown lists DIBELS Kindergarten and Grades 1–6, then CORE Phonics once at the end. Ticks from DIBELS and CORE are both kept and are **pooled** into one working level. A note above the dropdown says so.
+- **Box 3:** same layout, with Acadience Kindergarten and Grades 1–6, then CORE Phonics once at the end.
+- If only CORE Phonics has been used, the working level starts from the assigned grade in Section 1.
+
+## What changed in 1.1
+
+- **CASP toggle:** NO on the left, YES on the right, NO by default, green when YES. When YES, the subject list is replaced by the Ministry CASP-I or CASP-II domains (competencies, life areas, and for CASP-II the complementary areas).
+- **Subjects:** Mathematics, English Language Arts and French are active (Science and Technology and Geography / History stay greyed out). Target topics and items come from the Ministry Progression of Learning PDFs, with a Taught or Reinvest tag for the chosen level. A "Show content for" selector lets you view a lower level.
+- **Identified Needs:** alphabetical, top to bottom then left to right.
+- **Working Levels (Section 3):** Box 1 EMA (Grades 5 and 6 greyed out), Box 2 DIBELS and CORE Phonics (English literacy), Box 3 Français CORE Phonics / Acadience (French literacy), Box 4 WRAT, and a summary card with an override per subject.
 
 ## Files
 
@@ -26,26 +38,30 @@ A single-page planning tool for Quebec teachers. A teacher records **non-identif
 3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save.
 4. After a minute the site is live at `https://<your-account>.github.io/<repository-name>/`.
 
-You can also open `index.html` directly in a browser. Note that a GitHub Pages site is public by default. The page contains no student data, but decide whether a public address is acceptable for your board.
+You can also open `index.html` directly in a browser. A GitHub Pages site is public by default. The page contains no student data, but decide whether a public address is acceptable for your board.
 
 ## Where to edit the data
 
-All content lives in the `<script>` block at the bottom of `index.html`:
+All content lives in the `<script>` block of `index.html`:
 
-- `SEC`, `ELEM`, `KINDER`: math topics and Progression of Learning items. A topic can carry an `only` rule (see Financial Mathematics) for grade or option filtering.
-- `NEEDS` and `CENTRES`: identified needs, which Centre of Excellence each maps to, and the links shown.
-- `EMA_BY_GRADE`, `ST`, `FAMILIES`, `TIPS`: the EMA subtests per grade and the skill families and tips used in the result.
-- `computeLevel()`: the working-level rule.
+- `POL`: Progression of Learning, extracted from the Ministry PDFs. Each topic has items `[depth, text, taughtMask, reinvestMask, priority, optionMasks?]`; for Secondary IV–V math the optional sixth value holds `[CSTtaught, CSTreinvest, TStaught, TSreinvest, Staught, Sreinvest]`; bit L of a mask is set for level L (0 = Kindergarten, 1–6 = Grades, 7–11 = Secondary I–V).
+- `CASP1`, `CASP2`: CASP domain names and sub-components.
+- `NEEDS`, `CENTRES`: identified needs (in display order), their Centre of Excellence, and the links shown.
+- `BOXES`: the screener boxes 1 to 3. Per box: the main screener by grade (`opts`) and the single CORE option (`core`), the subtests per grade (`EMA_BY_GRADE`, `DIB`, `CORE_IDS`, `ACA`), subtest names and skill families (`ST`, `ST_ENG`, `ST_FR`), and teaching tips.
+- `computeBox()`: the working-level rule. `wratLevels()`: the WRAT rule. `renderSummary()`: the summary card.
 
 ## Status of the content
 
-- **Provisional:** the working-level rule is a placeholder. The grade-by-grade and option-by-option mapping of Progression of Learning items is not loaded yet, so Target Topic shows every topic for a level. Elementary topics have headings only, and Kindergarten topics follow the EMA kindergarten tasks. The EMA subtest lists for Grades 1, 5 and 6 are partly unverified. The page itself says so wherever this applies.
+- **Provisional:** the working-level rules are placeholders. The grade ranges and subtest lists for DIBELS, CORE Phonics and Acadience Reading Français are best guesses. Teaching tips for DIBELS, CORE and Acadience are written for this tool, not board-approved.
+- The secondary mathematics Progression of Learning is now the **English edition**. Option rows were read from the colour bands in the PDF; spot-check Secondary IV and V items per option (Financial Mathematics and Graphs were set as CST only, Matrices as TS only).
+- The Grades 1 to 6 French file supplied is *Français, langue d'enseignement*; the secondary one is *Français, langue seconde, programme de base*.
+- Kindergarten has no Progression of Learning (math topics follow the EMA kindergarten tasks).
 - See `TODO.md` for the full list.
 
 ## Sources and attribution
 
-- Quebec Ministry of Education, Progression of Learning in Mathematics (secondary), item labels paraphrased.
-- Carleton University, Early Math Assessment@School Interpretation Guide (Douglas and LeFevre). The assessment is licensed to school boards, and the teaching tips in the tool are short paraphrases. Confirm the board's licence covers this use before wider release.
+- Quebec Ministry of Education, Progressions of Learning (Mathematics, English Language Arts, French), elementary and secondary. Item text is reproduced in the tool for planning use; check the Ministry's terms before wider release.
+- Carleton University, Early Math Assessment@School Interpretation Guide (Douglas and LeFevre). The assessment is licensed to school boards. Confirm the board's licence covers this use before wider release.
 - Ministry CASP-I and CASP-II education programs.
 - Centres of Excellence of the Inclusive Education Services network, and ALDI (LEARN).
 
